@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /ajax-search.php
+Sitemap: https://tstream.watch/sitemap_index.xml

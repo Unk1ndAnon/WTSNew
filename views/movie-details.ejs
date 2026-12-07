@@ -1,0 +1,220 @@
+<%- include('partials/header') %>
+
+<section class="wx-details-hero">
+  <div class="wx-hero-media">
+    <img class="wx-hero-img" style="opacity:0.62;" src="<%= tmdbImage(currentMovie.backdrop_path || currentMovie.poster_path || '', 'w1280') %>" alt="<%= title %>" referrerPolicy="no-referrer">
+    <div class="wx-hero-scrim" aria-hidden="true"></div>
+  </div>
+
+  <div class="container-xl wx-details-hero-inner">
+    <div class="wx-details-poster glass">
+      <img src="<%= tmdbImage(currentMovie.poster_path || '', 'w500') %>" alt="<%= title %> poster" referrerPolicy="no-referrer">
+    </div>
+
+    <div class="wx-details-card glass">
+      <div class="wx-meta-line">
+        <span class="wx-meta-accent">Movie</span>
+        <% if (year) { %><span>· <%= year %></span><% } %>
+        <% const rtLabel = formatRuntime(currentMovie.runtime); if (rtLabel) { %><span>· <%= rtLabel %></span><% } %>
+        <% const rVal = ratingTwo(currentMovie.vote_average || 0); if (rVal !== 'N/A') { %>
+          <span class="wx-meta-star">
+            <span>·</span>
+            <%- include('partials/icon', { name: 'star' }) %>
+            <span class="tabular-nums"><%= rVal %></span>
+            <% if (currentMovie.vote_count) { %>
+              <span style="color:var(--muted);font-weight:400;">(<%= Number(currentMovie.vote_count).toLocaleString('en-US') %> votes)</span>
+            <% } %>
+          </span>
+        <% } %>
+      </div>
+
+      <h1 class="wx-details-title"><%= title %></h1>
+      <% if (currentMovie.tagline) { %><p class="wx-details-tagline">“<%= currentMovie.tagline %>”</p><% } %>
+
+      <% if ((currentMovie.genres || []).length > 0) { %>
+      <div class="wx-genre-links">
+        <% for (const g of currentMovie.genres) { %>
+          <a class="wx-genre-link glass-elevated" href="/movies.html?genre=<%= g.id %>"><%= g.name %></a>
+        <% } %>
+      </div>
+      <% } %>
+
+      <p class="wx-details-overview"><%= overview || 'No overview is available for this title yet.' %></p>
+
+      <div class="wx-actions">
+        <a class="wx-btn-primary" href="<%= watchPath %>">
+          <%- include('partials/icon', { name: 'play' }) %>
+          <span>Watch Now</span>
+        </a>
+        <% if (trailerKey) { %>
+          <button type="button" class="wx-btn-glass glass-elevated" data-trailer-key="<%= trailerKey %>">
+            <%- include('partials/icon', { name: 'clapperboard' }) %>
+            <span>Watch Trailer</span>
+          </button>
+        <% } %>
+        <button
+          type="button"
+          class="wx-btn-glass glass-elevated"
+          data-watchlist-toggle
+          data-id="<%= id %>"
+          data-type="movie"
+          data-title="<%= title %>"
+          data-year="<%= year %>"
+          data-rating="<%= rVal %>"
+          data-poster="<%= tmdbImage(currentMovie.poster_path || '', 'w500') %>"
+          data-href="/movies/<%= id %>/<%= slug %>.html"
+        >
+          <%- include('partials/icon', { name: 'bookmark' }) %>
+          <span class="wx-watchlist-label">Add to List</span>
+        </button>
+        <button type="button" class="wx-btn-glass glass-elevated" data-share-btn data-share-title="<%= title %>">
+          <%- include('partials/icon', { name: 'share' }) %>
+          <span>Share</span>
+        </button>
+        <% if (imdbId) { %>
+          <a class="wx-btn-glass glass-elevated" href="https://www.imdb.com/title/<%= encodeURIComponent(imdbId) %>" target="_blank" rel="noopener noreferrer" style="font-size:12px;">IMDb</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container-xl wx-details-sections">
+  <section class="wx-meta-bento" aria-label="Film facts">
+    <div class="wx-stats-card glass">
+      <div>
+        <p class="wx-stat-label">Status</p>
+        <p class="wx-stat-val"><%= currentMovie.status || 'Released' %></p>
+      </div>
+      <div>
+        <p class="wx-stat-label">Language</p>
+        <p class="wx-stat-val"><%= currentMovie.spoken_languages?.[0]?.english_name || (currentMovie.original_language || 'EN').toUpperCase() %></p>
+      </div>
+      <div>
+        <p class="wx-stat-label">Budget</p>
+        <p class="wx-stat-val"><%= formatMoney(currentMovie.budget) %></p>
+      </div>
+      <div>
+        <p class="wx-stat-label">Revenue</p>
+        <p class="wx-stat-val"><%= formatMoney(currentMovie.revenue) %></p>
+      </div>
+    </div>
+
+    <div class="wx-keywords-card glass">
+      <p class="wx-stat-label" style="margin:0;">Production &amp; Keywords</p>
+      <div class="wx-keywords-list">
+        <% for (const kw of (autoKeywords || [])) { %>
+          <a class="wx-keyword-item glass-elevated" href="/search.html?keyword=<%= encodeURIComponent(kw) %>"><%= kw %></a>
+        <% } %>
+        <% for (const comp of (currentMovie.production_companies || []).slice(0, 3)) { %>
+          <span class="wx-keyword-item glass-elevated"><%= comp.name %></span>
+        <% } %>
+        <% for (const kw of keywords) { %>
+          <a class="wx-keyword-item glass-elevated" href="/search.html?keyword=<%= encodeURIComponent(kw.name || '') %>">#<%= kw.name %></a>
+        <% } %>
+        <% if ((autoKeywords || []).length === 0 && (currentMovie.production_companies || []).length === 0 && keywords.length === 0) { %>
+          <span style="font-size:13px;color:var(--muted);">No additional metadata listed.</span>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <% if (castList.length > 0) { %>
+  <section aria-labelledby="wx-cast-heading">
+    <div class="wx-sec-head">
+      <div>
+        <h2 class="wx-sec-title" id="wx-cast-heading">Top Cast</h2>
+        <% if (directors.length > 0 || writers.length > 0) { %>
+          <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">
+            <% if (directors.length > 0) { %>Directed by <strong style="color:var(--fg);font-weight:600;"><%= directors.join(', ') %></strong><% } %>
+            <% if (directors.length > 0 && writers.length > 0) { %> · <% } %>
+            <% if (writers.length > 0) { %>Written by <strong style="color:var(--fg);font-weight:600;"><%= writers.join(', ') %></strong><% } %>
+          </p>
+        <% } %>
+      </div>
+      <div class="wx-arrow-pair">
+        <button type="button" class="wx-icon-btn glass" data-scroll-target="rail-cast" data-scroll-dir="-1" aria-label="Scroll cast left">
+          <%- include('partials/icon', { name: 'chevron-left' }) %>
+        </button>
+        <button type="button" class="wx-icon-btn glass" data-scroll-target="rail-cast" data-scroll-dir="1" aria-label="Scroll cast right">
+          <%- include('partials/icon', { name: 'chevron-right' }) %>
+        </button>
+      </div>
+    </div>
+
+    <div class="wx-rail-track" id="rail-cast">
+      <% for (const person of castList) { %>
+        <div class="wx-cast-card">
+          <div class="wx-cast-photo glass">
+            <img src="<%= tmdbImage(person.profile_path || '', 'w300') %>" alt="<%= person.name %>" loading="lazy" referrerPolicy="no-referrer">
+          </div>
+          <div>
+            <p class="wx-cast-name"><%= person.name %></p>
+            <p class="wx-cast-role"><%= person.character || 'Cast' %></p>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (recommendations.length > 0) { %>
+  <section aria-labelledby="wx-recs-heading">
+    <div class="wx-sec-head">
+      <h2 class="wx-sec-title" id="wx-recs-heading">More Like This</h2>
+      <div class="wx-arrow-pair">
+        <button type="button" class="wx-icon-btn glass" data-scroll-target="rail-recs" data-scroll-dir="-1" aria-label="Scroll recommendations left">
+          <%- include('partials/icon', { name: 'chevron-left' }) %>
+        </button>
+        <button type="button" class="wx-icon-btn glass" data-scroll-target="rail-recs" data-scroll-dir="1" aria-label="Scroll recommendations right">
+          <%- include('partials/icon', { name: 'chevron-right' }) %>
+        </button>
+      </div>
+    </div>
+
+    <div class="wx-rail-track" id="rail-recs">
+      <% for (const item of recommendations) {
+        const itemId = Number(item.id || 0);
+        if (itemId < 1) continue;
+        const itemTitle = String(item.title || item.name || 'Movie');
+        const itemDate = String(item.release_date || item.first_air_date || '');
+        const r = ratingTwo(item.vote_average || 0);
+      %>
+        <a class="wx-poster-card" href="/movies/<%= itemId %>/<%= slugify(itemTitle) %>.html">
+          <div class="wx-poster-frame glass">
+            <img src="<%= tmdbImage(item.poster_path || '', 'w500') %>" alt="<%= itemTitle %>" loading="lazy" referrerPolicy="no-referrer">
+            <% if (r !== 'N/A') { %><div class="wx-card-rating glass-elevated"><%- include('partials/icon', { name: 'star' }) %><span class="tabular-nums"><%= r %></span></div><% } %>
+          </div>
+          <div class="wx-card-meta">
+            <h3 class="wx-card-title"><%= itemTitle %></h3>
+            <div class="wx-card-sub"><span><%= itemDate ? itemDate.slice(0, 4) : '—' %></span><span>·</span><span>Movie</span></div>
+          </div>
+        </a>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (reviews.length > 0) { %>
+  <section aria-labelledby="wx-reviews-heading">
+    <div class="wx-sec-head">
+      <h2 class="wx-sec-title" id="wx-reviews-heading">Audience Reviews</h2>
+    </div>
+    <div class="wx-reviews-grid">
+      <% for (const rev of reviews) { %>
+        <article class="wx-review-card glass">
+          <p class="wx-review-text"><%= rev.content %></p>
+          <div class="wx-review-foot">
+            <strong style="color:var(--fg);"><%= rev.author || 'Viewer' %></strong>
+            <% if (rev.author_details?.rating) { %>
+              <span class="wx-meta-star"><%- include('partials/icon', { name: 'star' }) %> <%= rev.author_details.rating %>/10</span>
+            <% } %>
+          </div>
+        </article>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

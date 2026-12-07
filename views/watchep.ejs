@@ -1,0 +1,101 @@
+<%- include('partials/header') %>
+
+<div class="wx-watch-wrap">
+  <div class="wx-watch-topbar">
+    <a class="wx-back-link" href="/tv/<%= id %>/<%= slug %>.html">
+      <%- include('partials/icon', { name: 'arrow-left' }) %>
+      <span>Back to <%= showName %></span>
+    </a>
+
+    <div class="wx-watch-controls">
+      <div class="wx-source-group glass" role="group" aria-label="Choose player source">
+        <button type="button" class="player-source is-active" data-src="<%= primaryEmbed %>" aria-pressed="true">MovieTV</button>
+        <button type="button" class="player-source" data-src="<%= alternateEmbed %>" aria-pressed="false">FMOV</button>
+      </div>
+
+      <span class="wx-ep-badge glass">S<%= String(seasonNumber).padStart(2, '0') %> · E<%= String(episodeNumber).padStart(2, '0') %></span>
+
+      <% if (previousUrl) { %>
+        <a class="wx-ep-nav-btn glass-elevated" href="<%= previousUrl %>">Prev</a>
+      <% } %>
+      <% if (nextUrl) { %>
+        <a class="wx-ep-nav-btn glass-elevated" href="<%= nextUrl %>">Next Episode</a>
+      <% } %>
+      <button type="button" class="wx-ep-nav-btn glass-elevated" data-share-btn data-share-title="<%= showName %> S<%= String(seasonNumber).padStart(2, '0') %>E<%= String(episodeNumber).padStart(2, '0') %>">
+        <%- include('partials/icon', { name: 'share' }) %>
+        <span>Share</span>
+      </button>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <div class="player-shell glass">
+      <iframe id="player" src="<%= primaryEmbed %>" title="Watch <%= showName %> — <%= episodeName %>" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="eager"></iframe>
+    </div>
+    <p class="wx-shortcut-hint">Shortcut: <kbd>F</kbd> toggle fullscreen</p>
+  </div>
+
+  <div>
+    <h1 class="wx-watch-title"><%= showName %> — Season <%= seasonNumber %>, Episode <%= episodeNumber %><% if (episodeName) { %>: <%= episodeName %><% } %></h1>
+    <% if (overview) { %><p class="wx-watch-desc"><%= overview %></p><% } %>
+  </div>
+
+  <% if (autoKeywords && autoKeywords.length > 0) { %>
+  <section class="wx-watch-keywords glass" aria-label="Search keywords">
+    <p class="wx-stat-label" style="margin:0;">Keywords</p>
+    <div class="wx-keywords-list">
+      <% for (const kw of autoKeywords) { %>
+        <a class="wx-keyword-item glass-elevated" href="/search.html?keyword=<%= encodeURIComponent(kw) %>"><%= kw %></a>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (seasons.length > 0) { %>
+  <div class="wx-divider">
+    <div class="wx-seasons-head">
+      <h2 class="wx-sec-title">Episodes</h2>
+      <div class="wx-season-tabs" role="tablist" aria-label="Select season">
+        <% for (const s of seasons) {
+          const sNum = Number(s.season_number ?? 0);
+        %>
+          <button
+            type="button"
+            class="wx-season-btn glass <%= sNum === seasonNumber ? 'is-active' : '' %>"
+            data-season-btn="<%= sNum %>"
+          ><%= s.name || (sNum === 0 ? 'Specials' : `Season ${sNum}`) %></button>
+        <% } %>
+      </div>
+    </div>
+
+    <div
+      class="wx-episode-grid"
+      id="wx-episode-grid"
+      data-show-id="<%= id %>"
+      data-show-slug="<%= slug %>"
+      data-active-season="<%= seasonNumber %>"
+      data-active-episode="<%= episodeNumber %>"
+    >
+      <% for (const ep of seasonEpisodes) {
+        const epNum = Number(ep.episode_number ?? 0);
+        const epPath = episodeUrl(ep);
+      %>
+        <a class="wx-episode-card glass <%= epNum === episodeNumber ? 'is-current' : '' %>" href="<%= epPath %>">
+          <div class="wx-episode-thumb">
+            <img src="<%= ep.still_path ? tmdbImage(ep.still_path, 'w300') : '/img/nobackdrop.png' %>" alt="<%= ep.name || `Episode ${epNum}` %>" loading="lazy" referrerPolicy="no-referrer">
+          </div>
+          <div class="wx-episode-info">
+            <h3 class="wx-episode-title"><%= epNum %>. <%= ep.name || `Episode ${epNum}` %></h3>
+            <div class="wx-episode-meta">
+              <%= [ep.air_date, ep.runtime ? `${ep.runtime} min` : ''].filter(Boolean).join(' · ') || `Season ${seasonNumber}` %>
+            </div>
+            <% if (ep.overview) { %><p class="wx-episode-desc"><%= ep.overview %></p><% } %>
+          </div>
+        </a>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,8 @@
+{
+  "name": "TStream WATCH",
+  "description": "Discover trending movies, popular films and TV series with episode guides, trailers, search, and streaming embeds powered by TMDB.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

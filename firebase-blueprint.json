@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe user profile record synchronized after Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In.",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar URL or empty string.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest profile sync."
+        }
+      },
+      "required": ["uid", "displayName", "photoURL", "createdAt", "updatedAt"]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "Saved movie or TV series entry in a user's personal watchlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the owning user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tmdbId": {
+          "type": "integer",
+          "description": "Positive TMDB numeric identifier."
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["movie", "tv"],
+          "description": "Media type of the saved title."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the movie or TV series.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "year": {
+          "type": "string",
+          "description": "Release or first-air year string.",
+          "maxLength": 10
+        },
+        "rating": {
+          "type": "string",
+          "description": "Formatted TMDB rating string.",
+          "maxLength": 10
+        },
+        "poster": {
+          "type": "string",
+          "description": "TMDB poster URL or local fallback path.",
+          "maxLength": 300
+        },
+        "href": {
+          "type": "string",
+          "description": "Canonical internal HTML details path.",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^/(movies|tv)/[0-9]+/.*\\.html$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when item was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when item was updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "tmdbId",
+        "mediaType",
+        "title",
+        "year",
+        "rating",
+        "poster",
+        "href",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped user profile document (parent gate for watchlist subcollection)."
+    },
+    "/users/{userId}/watchlist/{itemKey}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "Per-user saved movies and TV series synchronized across devices."
+    }
+  }
+}

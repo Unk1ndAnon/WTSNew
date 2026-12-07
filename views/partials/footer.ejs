@@ -1,0 +1,98 @@
+  </main>
+
+  <footer class="wx-footer glass">
+    <div class="container-xl wx-footer-inner">
+      <p style="margin:0;">
+        <strong style="color:var(--fg);"><%= SITE_NAME %></strong>
+        <span> — Cinema &amp; Series</span>
+      </p>
+      <div class="wx-footer-links">
+        <a href="/movies.html">Movies</a>
+        <a href="/tv.html">TV Shows</a>
+        <a href="/trending-movies.html">Trending</a>
+        <a href="/sitemap.html">Sitemap</a>
+        <a href="/sitemap_index.xml">XML Sitemap</a>
+        <a href="/dmca.html">DMCA</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+      </div>
+      <p style="margin:0;">© <%= yearNow %> <%= SITE_NAME %>. Metadata powered by TMDB.</p>
+    </div>
+  </footer>
+</div>
+
+<div class="wx-modal" id="wx-trailer-modal" role="dialog" aria-modal="true" aria-labelledby="wx-trailer-heading">
+  <div class="wx-modal-inner glass-elevated">
+    <div class="wx-modal-head">
+      <h2 class="wx-modal-title" id="wx-trailer-heading">Official Trailer</h2>
+      <button type="button" class="wx-icon-btn glass" id="wx-trailer-close" aria-label="Close trailer">
+        <%- include('icon', { name: 'x' }) %>
+      </button>
+    </div>
+    <div class="wx-modal-frame">
+      <iframe id="wx-trailer-frame" src="about:blank" title="Trailer player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="wx-modal" id="wx-share-modal" role="dialog" aria-modal="true" aria-labelledby="wx-share-heading">
+  <div class="wx-share-inner glass-elevated">
+    <div class="wx-modal-head">
+      <div>
+        <h2 class="wx-modal-title" id="wx-share-heading">Share</h2>
+        <p class="wx-share-subtitle" id="wx-share-subtitle"></p>
+      </div>
+      <button type="button" class="wx-icon-btn glass" id="wx-share-close" aria-label="Close share modal">
+        <%- include('icon', { name: 'x' }) %>
+      </button>
+    </div>
+
+    <div class="wx-share-grid">
+      <a class="wx-share-item glass" id="wx-share-fb" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="wx-share-badge wx-share-fb" aria-hidden="true">f</span>
+        <span>Facebook</span>
+      </a>
+      <a class="wx-share-item glass" id="wx-share-x" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="wx-share-badge wx-share-x" aria-hidden="true">𝕏</span>
+        <span>X / Twitter</span>
+      </a>
+      <a class="wx-share-item glass" id="wx-share-wa" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="wx-share-badge wx-share-wa" aria-hidden="true"><%- include('icon', { name: 'message-circle' }) %></span>
+        <span>WhatsApp</span>
+      </a>
+      <a class="wx-share-item glass" id="wx-share-tg" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="wx-share-badge wx-share-tg" aria-hidden="true"><%- include('icon', { name: 'send' }) %></span>
+        <span>Telegram</span>
+      </a>
+      <a class="wx-share-item glass" id="wx-share-rd" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="wx-share-badge wx-share-rd" aria-hidden="true">r/</span>
+        <span>Reddit</span>
+      </a>
+      <a class="wx-share-item glass" id="wx-share-mail" href="#">
+        <span class="wx-share-badge wx-share-mail" aria-hidden="true"><%- include('icon', { name: 'mail' }) %></span>
+        <span>Email</span>
+      </a>
+    </div>
+
+    <div class="wx-share-copy-row">
+      <label class="sr-only" for="wx-share-url">Share URL</label>
+      <input class="wx-share-url" id="wx-share-url" type="text" readonly value="">
+      <button type="button" class="wx-btn-primary wx-share-copy-btn" id="wx-share-copy">
+        <%- include('icon', { name: 'copy' }) %>
+        <span>Copy</span>
+      </button>
+    </div>
+
+    <button type="button" class="wx-btn-glass glass wx-share-native" id="wx-share-native" hidden>
+      <%- include('icon', { name: 'share' }) %>
+      <span>More Share Options</span>
+    </button>
+  </div>
+</div>
+
+<div class="wx-toast glass-elevated" id="wx-toast" role="status" aria-live="polite"></div>
+
+<% if (typeof firebaseConfig !== 'undefined' && firebaseConfig) { %><script type="module" src="/JS/firebase-sync.js?v=3.4"></script><% } %>
+<script src="/JS/main.js?v=3.4" defer></script>
+</body>
+</html>

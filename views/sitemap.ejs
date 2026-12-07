@@ -1,0 +1,121 @@
+<%- include('partials/header') %>
+
+<div class="container-xl wx-page-pad">
+  <div class="wx-catalog-head">
+    <div>
+      <p class="wx-eyebrow">Site Directory</p>
+      <h1 class="wx-page-title">HTML Sitemap</h1>
+      <p style="margin:8px 0 0;font-size:14px;color:var(--muted);max-width:60ch;">
+        Browse every section, movie &amp; TV genre, featured title, and XML sitemap on <%= SITE_NAME %>.
+      </p>
+    </div>
+    <div class="wx-filter-tabs" style="margin-bottom:0;">
+      <a href="/sitemap_index.xml" class="wx-filter-tab glass">XML Sitemap Index</a>
+      <a href="/genre-sitemap.xml" class="wx-filter-tab glass">Genre Sitemap</a>
+      <a href="/page-sitemap.xml" class="wx-filter-tab glass">Page Sitemap</a>
+    </div>
+  </div>
+
+  <%
+    const movieMap = new Map();
+    for (const m of [...(popularMovies || []), ...(trendingMovies || [])]) {
+      const mid = Number(m && m.id);
+      if (mid > 0 && m.title && !movieMap.has(mid)) movieMap.set(mid, m);
+    }
+    const allMovies = Array.from(movieMap.values()).slice(0, 24);
+
+    const tvMap = new Map();
+    for (const t of [...(popularTv || []), ...(trendingTv || [])]) {
+      const tid = Number(t && t.id);
+      if (tid > 0 && t.name && !tvMap.has(tid)) tvMap.set(tid, t);
+    }
+    const allTv = Array.from(tvMap.values()).slice(0, 24);
+  %>
+
+  <div class="wx-sitemap-grid">
+    <section class="wx-sitemap-card glass" aria-labelledby="sm-main-heading">
+      <h2 class="wx-sitemap-title" id="sm-main-heading">Main Pages</h2>
+      <ul class="wx-sitemap-list">
+        <li><a href="/">Home</a></li>
+        <li><a href="/movies.html">Popular Movies</a></li>
+        <li><a href="/trending-movies.html">Trending Movies</a></li>
+        <li><a href="/top-rated-movies.html">Top Rated Movies</a></li>
+        <li><a href="/tv.html">Popular TV Shows</a></li>
+        <li><a href="/trending-tv.html">Trending TV Shows</a></li>
+        <li><a href="/top-rated-tv.html">Top Rated TV Shows</a></li>
+        <li><a href="/search.html">Search Movies &amp; TV</a></li>
+        <li><a href="/watchlist.html">My Watchlist</a></li>
+      </ul>
+    </section>
+
+    <section class="wx-sitemap-card glass" aria-labelledby="sm-mgenres-heading">
+      <h2 class="wx-sitemap-title" id="sm-mgenres-heading">Movie Genres</h2>
+      <ul class="wx-sitemap-list wx-sitemap-list-2col">
+        <% for (const g of ALL_MOVIE_GENRES) { %>
+          <li><a href="/movies.html?genre=<%= g.id %>"><%= g.name %> Movies</a></li>
+        <% } %>
+      </ul>
+    </section>
+
+    <section class="wx-sitemap-card glass" aria-labelledby="sm-tgenres-heading">
+      <h2 class="wx-sitemap-title" id="sm-tgenres-heading">TV Show Genres</h2>
+      <ul class="wx-sitemap-list wx-sitemap-list-2col">
+        <% for (const g of ALL_TV_GENRES) { %>
+          <li><a href="/tv.html?genre=<%= g.id %>"><%= g.name %> TV</a></li>
+        <% } %>
+      </ul>
+    </section>
+
+    <section class="wx-sitemap-card glass" aria-labelledby="sm-xml-heading">
+      <h2 class="wx-sitemap-title" id="sm-xml-heading">XML Sitemaps &amp; Legal</h2>
+      <ul class="wx-sitemap-list">
+        <li><a href="/sitemap_index.xml">Sitemap Index (XML)</a></li>
+        <li><a href="/sitemap.xml">Main Sitemap (XML)</a></li>
+        <li><a href="/page-sitemap.xml">Pages Sitemap (XML)</a></li>
+        <li><a href="/genre-sitemap.xml">Genres Sitemap (XML)</a></li>
+        <li><a href="/movies-sitemap1.xml">Movies Sitemap Page 1 (XML)</a></li>
+        <li><a href="/tv-sitemap1.xml">TV Series Sitemap Page 1 (XML)</a></li>
+        <li><a href="/robots.txt">Robots.txt</a></li>
+        <li><a href="/dmca.html">DMCA Notice</a></li>
+        <li><a href="/privacy.html">Privacy Policy</a></li>
+        <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+      </ul>
+    </section>
+
+    <section class="wx-sitemap-card glass wx-sitemap-wide" aria-labelledby="sm-movies-heading">
+      <h2 class="wx-sitemap-title" id="sm-movies-heading">Popular &amp; Trending Movies</h2>
+      <ul class="wx-sitemap-list wx-sitemap-list-3col">
+        <% for (const m of allMovies) {
+          const mid = Number(m.id);
+          const mTitle = String(m.title || 'Movie');
+          const mYear = m.release_date ? String(m.release_date).slice(0, 4) : '';
+        %>
+          <li>
+            <a href="/movies/<%= mid %>/<%= slugify(mTitle) %>.html">
+              <%= mTitle %><% if (mYear) { %> (<%= mYear %>)<% } %>
+            </a>
+          </li>
+        <% } %>
+      </ul>
+    </section>
+
+    <section class="wx-sitemap-card glass wx-sitemap-wide" aria-labelledby="sm-tv-heading">
+      <h2 class="wx-sitemap-title" id="sm-tv-heading">Popular &amp; Trending TV Shows</h2>
+      <ul class="wx-sitemap-list wx-sitemap-list-3col">
+        <% for (const t of allTv) {
+          const tid = Number(t.id);
+          const tTitle = String(t.name || 'TV Series');
+          const tYear = t.first_air_date ? String(t.first_air_date).slice(0, 4) : '';
+        %>
+          <li>
+            <a href="/tv/<%= tid %>/<%= slugify(tTitle) %>.html">
+              <%= tTitle %><% if (tYear) { %> (<%= tYear %>)<% } %>
+            </a>
+          </li>
+        <% } %>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

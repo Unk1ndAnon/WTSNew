@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060609">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KQFSBT4N"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta name="robots" content="<%= robots %>">
+<title><%= metatitle %></title>
+<meta name="description" content="<%= String(metadesc || '').slice(0, 160) %>">
+<% if (typeof metakeywords !== 'undefined' && metakeywords) { %><meta name="keywords" content="<%= metakeywords %>"><% } %>
+<meta name="author" content="<%= SITE_NAME %>">
+<link rel="canonical" href="<%= canonicalUrl %>">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap_index.xml">
+<meta property="og:site_name" content="<%= SITE_NAME %>">
+<meta property="og:type" content="<%= ogtype %>">
+<meta property="og:title" content="<%= metatitle %>">
+<meta property="og:description" content="<%= metadesc %>">
+<meta property="og:url" content="<%= canonicalUrl %>">
+<meta property="og:image" content="<%= metaimg %>">
+<meta property="og:image:alt" content="<%= metatitle %>">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= metatitle %>">
+<meta name="twitter:description" content="<%= metadesc %>">
+<meta name="twitter:image" content="<%= metaimg %>">
+<meta name="twitter:image:alt" content="<%= metatitle %>">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg?v=3.2">
+<link rel="manifest" href="/favicon/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+<link rel="stylesheet" href="/CSS/style.css?v=3.4">
+<% if (typeof firebaseConfig !== 'undefined' && firebaseConfig) { %><script id="wx-firebase-config" type="application/json"><%- JSON.stringify(firebaseConfig).replace(/</g, '\\u003C') %></script><% } %>
+<% if (metaschema) { %><%- metaschema %><% } %>
+</head>
+<body>
+<div aria-hidden="true" class="ambient-canvas">
+  <div class="mesh-orb mesh-orb-1"></div>
+  <div class="mesh-orb mesh-orb-2"></div>
+  <div class="mesh-orb mesh-orb-3"></div>
+  <div class="ambient-scrim"></div>
+</div>
+
+<div class="app-shell">
+  <header class="wx-header-wrap">
+    <div class="wx-header glass">
+      <div class="wx-header-left">
+        <a class="wx-brand" href="/" aria-label="<%= SITE_NAME %> Home">
+          <img class="wx-brand-mark" src="/img/icon.svg?v=3.2" alt="" width="34" height="34">
+          <span class="wx-brand-text">
+            <span class="wx-brand-name">TStream</span>
+            <span class="wx-brand-sub">WATCH</span>
+          </span>
+        </a>
+        <nav class="wx-nav" aria-label="Main navigation">
+          <a href="/" class="<%= currentPath === '/' || currentPath === '/index.html' ? 'is-active' : '' %>">Home</a>
+          <a href="/movies.html" class="<%= currentPath === '/movies.html' || currentPath === '/top-rated-movies.html' ? 'is-active' : '' %>">Movies</a>
+          <a href="/tv.html" class="<%= currentPath === '/tv.html' || currentPath === '/top-rated-tv.html' ? 'is-active' : '' %>">TV Shows</a>
+          <div class="wx-nav-dropdown">
+            <button
+              type="button"
+              class="wx-genres-trigger"
+              id="wx-genres-toggle"
+              aria-expanded="false"
+              aria-controls="wx-genres-panel"
+            >
+              <span>Genres</span>
+              <%- include('icon', { name: 'chevron-down' }) %>
+            </button>
+          </div>
+          <a href="/trending-movies.html" class="<%= currentPath === '/trending-movies.html' || currentPath === '/trending-tv.html' ? 'is-active' : '' %>">Trending</a>
+          <a href="/watchlist.html" class="<%= currentPath === '/watchlist.html' ? 'is-active' : '' %>">My List</a>
+        </nav>
+      </div>
+
+      <div class="wx-header-right">
+        <div class="wx-search-wrap">
+          <form method="get" id="form-search-resp" class="wx-search-form" action="/search.html" role="search">
+            <%- include('icon', { name: 'search' }) %>
+            <label class="sr-only" for="keyword">Search movies and TV shows</label>
+            <input type="search" class="wx-search-input" placeholder="Search movies, TV... ( / )" name="keyword" id="keyword" autocomplete="off">
+          </form>
+          <div class="wx-live-search glass-elevated" id="header_search_autocomplete" aria-live="polite"></div>
+        </div>
+        <% if (typeof firebaseConfig !== 'undefined' && firebaseConfig) { %>
+          <button type="button" class="wx-auth-btn glass" id="wx-auth-btn" aria-label="Sign in with Google to sync My List">
+            <%- include('icon', { name: 'user' }) %>
+            <span id="wx-auth-btn-label">Sign In</span>
+          </button>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="wx-genres-panel glass-elevated" id="wx-genres-panel" role="region" aria-label="Browse by genre" hidden>
+      <div class="wx-genres-panel-head">
+        <span class="wx-genres-panel-title">Browse by Genre</span>
+        <button type="button" class="wx-icon-btn glass" id="wx-genres-close" aria-label="Close genres menu">
+          <%- include('icon', { name: 'x' }) %>
+        </button>
+      </div>
+      <div class="wx-genres-cols">
+        <div>
+          <div class="wx-genres-col-head">
+            <p class="wx-genres-col-title">Movie Genres</p>
+            <a class="wx-genres-all" href="/movies.html">All Movies</a>
+          </div>
+          <div class="wx-genres-grid">
+            <% for (const g of ALL_MOVIE_GENRES) { %>
+              <a class="wx-genre-chip glass" href="/movies.html?genre=<%= g.id %>"><%= g.name %></a>
+            <% } %>
+          </div>
+        </div>
+        <div>
+          <div class="wx-genres-col-head">
+            <p class="wx-genres-col-title">TV Genres</p>
+            <a class="wx-genres-all" href="/tv.html">All TV Shows</a>
+          </div>
+          <div class="wx-genres-grid">
+            <% for (const g of ALL_TV_GENRES) { %>
+              <a class="wx-genre-chip glass" href="/tv.html?genre=<%= g.id %>"><%= g.name %></a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="wx-mobile-nav glass-elevated" aria-label="Mobile navigation">
+    <div class="wx-mobile-nav-grid">
+      <a class="wx-mobile-nav-link <%= currentPath === '/' || currentPath === '/index.html' ? 'is-active' : '' %>" href="/">
+        <%- include('icon', { name: 'home' }) %>
+        <span>Home</span>
+      </a>
+      <a class="wx-mobile-nav-link <%= currentPath === '/movies.html' ? 'is-active' : '' %>" href="/movies.html">
+        <%- include('icon', { name: 'film' }) %>
+        <span>Movies</span>
+      </a>
+      <a class="wx-mobile-nav-link <%= currentPath === '/tv.html' ? 'is-active' : '' %>" href="/tv.html">
+        <%- include('icon', { name: 'tv' }) %>
+        <span>TV Shows</span>
+      </a>
+      <button
+        type="button"
+        class="wx-mobile-nav-link"
+        id="wx-mobile-genres-btn"
+        aria-expanded="false"
+        aria-controls="wx-genres-panel"
+      >
+        <%- include('icon', { name: 'flame' }) %>
+        <span>Genres</span>
+      </button>
+      <a class="wx-mobile-nav-link <%= currentPath === '/watchlist.html' ? 'is-active' : '' %>" href="/watchlist.html">
+        <%- include('icon', { name: 'bookmark' }) %>
+        <span>My List</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="app-main">

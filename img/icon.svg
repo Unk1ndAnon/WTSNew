@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ts-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c1f2b"/>
+      <stop offset="0.55" stop-color="#0e1017"/>
+      <stop offset="1" stop-color="#07080d"/>
+    </linearGradient>
+    <linearGradient id="ts-rim" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7d378" stop-opacity="0.72"/>
+      <stop offset="0.45" stop-color="#e5a93c" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="ts-gold" x1="16" y1="16" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe29a"/>
+      <stop offset="0.5" stop-color="#e5a93c"/>
+      <stop offset="1" stop-color="#c47d17"/>
+    </linearGradient>
+    <radialGradient id="ts-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(22 14) rotate(52) scale(38)">
+      <stop offset="0" stop-color="#e5a93c" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#e5a93c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#ts-bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#ts-glow)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="16.25" stroke="url(#ts-rim)" stroke-width="1.5"/>
+  <!-- Stylized cinema T-bar + aperture play prism -->
+  <path d="M17 19.5C17 18.12 18.12 17 19.5 17H44.5C45.88 17 47 18.12 47 19.5C47 20.88 45.88 22 44.5 22H34.5V23.8L29.5 20.9V22H19.5C18.12 22 17 20.88 17 19.5Z" fill="url(#ts-gold)"/>
+  <path d="M23.5 26.2C23.5 24.48 25.37 23.41 26.86 24.28L46.1 35.58C47.58 36.45 47.58 38.59 46.1 39.46L26.86 50.76C25.37 51.63 23.5 50.56 23.5 48.84V26.2Z" fill="url(#ts-gold)"/>
+  <path d="M28.2 31.1L39.6 37.52L28.2 43.94V31.1Z" fill="#0d0f16"/>
+  <circle cx="20" cy="46.5" r="2.5" fill="#f7d378" fill-opacity="0.85"/>
+</svg>

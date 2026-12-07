@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+
+<div class="container-xl wx-page-pad">
+  <div class="wx-catalog-head">
+    <div>
+      <p class="wx-eyebrow">Saved Collection</p>
+      <h1 class="wx-page-title">My Watchlist</h1>
+    </div>
+    <% if (typeof firebaseConfig !== 'undefined' && firebaseConfig) { %>
+      <div class="wx-watchlist-sync-bar glass" id="wx-watchlist-auth-bar">
+        <span class="wx-watchlist-sync-text" id="wx-watchlist-auth-text">Sign in with Google to sync your list across devices</span>
+        <button type="button" class="wx-btn-primary wx-watchlist-sync-btn" id="wx-watchlist-auth-btn">
+          <%- include('partials/icon', { name: 'user' }) %>
+          <span>Sign In</span>
+        </button>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="wx-catalog-grid" id="wx-watchlist-grid" style="display:none;"></div>
+
+  <div class="wx-empty-box glass" id="wx-watchlist-empty">
+    <h2 style="margin:0;font-size:20px;">Your list is empty</h2>
+    <p style="margin:0;color:var(--muted);max-width:46ch;">Open any movie or TV series and click “Add to List” to save titles here for later.</p>
+    <a href="/movies.html" class="wx-btn-primary">Browse Movies</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

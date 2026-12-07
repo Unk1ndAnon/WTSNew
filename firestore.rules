@@ -1,0 +1,154 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && data.photoURL is string
+        && data.photoURL.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWatchlistItem(data, userId, itemKey) {
+      return data.keys().hasAll([
+          'ownerId',
+          'tmdbId',
+          'mediaType',
+          'title',
+          'year',
+          'rating',
+          'poster',
+          'href',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'tmdbId',
+          'mediaType',
+          'title',
+          'year',
+          'rating',
+          'poster',
+          'href',
+          'createdAt',
+          'updatedAt'
+        ])
+        && itemKey.matches('^(movie|tv)_[0-9]+$')
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.tmdbId is int
+        && data.tmdbId >= 1
+        && data.tmdbId <= 999999999
+        && data.mediaType is string
+        && data.mediaType in ['movie', 'tv']
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.year is string
+        && data.year.size() <= 10
+        && data.rating is string
+        && data.rating.size() <= 10
+        && data.poster is string
+        && data.poster.size() <= 300
+        && (data.poster == '/img/noposter.png' || data.poster.matches('^https://image\\.tmdb\\.org/t/p/.*'))
+        && data.href is string
+        && data.href.size() >= 1
+        && data.href.size() <= 300
+        && data.href.matches('^/(movies|tv)/[0-9]+/.*\\.html$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /watchlist/{itemKey} {
+        allow get: if isValidId(userId)
+          && isValidId(itemKey)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(itemKey)
+          && isOwner(userId)
+          && isValidWatchlistItem(incoming(), userId, itemKey)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(itemKey)
+          && isOwner(userId)
+          && isValidWatchlistItem(incoming(), userId, itemKey)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().ownerId == existing().ownerId
+          && incoming().tmdbId == existing().tmdbId
+          && incoming().mediaType == existing().mediaType
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'year',
+            'rating',
+            'poster',
+            'href',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(itemKey) && isOwner(userId);
+      }
+    }
+  }
+}

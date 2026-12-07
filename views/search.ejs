@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<div class="container-xl wx-page-pad" style="display:flex;flex-direction:column;gap:36px;">
+  <div>
+    <p class="wx-eyebrow">Search Catalogue</p>
+    <h1 class="wx-page-title"><%= keyword ? `Results for “${keyword}”` : 'Search Movies & TV Shows' %></h1>
+  </div>
+
+  <% if (!keyword) { %>
+    <div class="wx-empty-box glass">
+      <p style="margin:0;color:var(--muted);">Type a movie or TV series title in the search bar above (or press <kbd style="font-family:var(--font-mono);color:var(--fg);">/</kbd>).</p>
+    </div>
+  <% } else if (movies.length === 0 && shows.length === 0) { %>
+    <div class="wx-empty-box glass">
+      <h2 style="margin:0;font-size:20px;">No results found</h2>
+      <p style="margin:0;color:var(--muted);">We couldn't find anything matching “<%= keyword %>”. Try another title.</p>
+    </div>
+  <% } else { %>
+    <% if (movies.length > 0) { %>
+    <section>
+      <div class="wx-sec-head"><h2 class="wx-sec-title">Movies</h2></div>
+      <div class="wx-catalog-grid">
+        <% for (const item of movies) { if (!item.id) continue; const title = String(item.title || 'Movie'); const r = ratingTwo(item.vote_average || 0); %>
+          <a class="wx-poster-card" href="/movies/<%= Number(item.id) %>/<%= slugify(title) %>.html">
+            <div class="wx-poster-frame glass">
+              <img src="<%= tmdbImage(item.poster_path || '', 'w500') %>" alt="<%= title %>" loading="lazy" referrerPolicy="no-referrer">
+              <% if (r !== 'N/A') { %><div class="wx-card-rating glass-elevated"><%- include('partials/icon', { name: 'star' }) %><span class="tabular-nums"><%= r %></span></div><% } %>
+            </div>
+            <div class="wx-card-meta">
+              <h3 class="wx-card-title"><%= title %></h3>
+              <div class="wx-card-sub"><span><%= item.release_date ? String(item.release_date).slice(0, 4) : '—' %></span><span>·</span><span>Movie</span></div>
+            </div>
+          </a>
+        <% } %>
+      </div>
+    </section>
+    <% } %>
+
+    <% if (shows.length > 0) { %>
+    <section>
+      <div class="wx-sec-head"><h2 class="wx-sec-title">TV Shows</h2></div>
+      <div class="wx-catalog-grid">
+        <% for (const item of shows) { if (!item.id) continue; const title = String(item.name || 'TV Show'); const r = ratingTwo(item.vote_average || 0); %>
+          <a class="wx-poster-card" href="/tv/<%= Number(item.id) %>/<%= slugify(title) %>.html">
+            <div class="wx-poster-frame glass">
+              <img src="<%= tmdbImage(item.poster_path || '', 'w500') %>" alt="<%= title %>" loading="lazy" referrerPolicy="no-referrer">
+              <% if (r !== 'N/A') { %><div class="wx-card-rating glass-elevated"><%- include('partials/icon', { name: 'star' }) %><span class="tabular-nums"><%= r %></span></div><% } %>
+            </div>
+            <div class="wx-card-meta">
+              <h3 class="wx-card-title"><%= title %></h3>
+              <div class="wx-card-sub"><span><%= item.first_air_date ? String(item.first_air_date).slice(0, 4) : '—' %></span><span>·</span><span>Series</span></div>
+            </div>
+          </a>
+        <% } %>
+      </div>
+    </section>
+    <% } %>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

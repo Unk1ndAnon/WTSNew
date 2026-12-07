@@ -1,0 +1,193 @@
+<%- include('partials/header') %>
+
+<section class="wx-hero" id="wx-hero" aria-label="Featured spotlight">
+  <div class="wx-hero-media">
+    <img id="wx-hero-img" class="wx-hero-img" src="<%= primarySpot.backdrop %>" alt="<%= primarySpot.title %>" referrerPolicy="no-referrer">
+    <div class="wx-hero-scrim" aria-hidden="true"></div>
+  </div>
+
+  <div class="container-xl wx-hero-inner">
+    <div class="wx-hero-grid">
+      <div class="wx-hero-card glass">
+        <div class="wx-meta-line">
+          <span class="wx-meta-accent" id="wx-hero-type"><%= primarySpot.mediaType === 'tv' ? 'Featured Series' : 'Featured Film' %></span>
+          <span id="wx-hero-year"><%= primarySpot.year ? `· ${primarySpot.year}` : '' %></span>
+          <span class="wx-meta-star">
+            <span>·</span>
+            <%- include('partials/icon', { name: 'star' }) %>
+            <span id="wx-hero-rating" class="tabular-nums"><%= primarySpot.rating %></span>
+          </span>
+        </div>
+
+        <h1 class="wx-hero-title" id="wx-hero-title"><%= primarySpot.title %></h1>
+        <p class="wx-hero-overview" id="wx-hero-overview"><%= primarySpot.overview %></p>
+
+        <div class="wx-actions">
+          <a class="wx-btn-primary" id="wx-hero-watch" href="<%= primarySpot.watchHref %>">
+            <%- include('partials/icon', { name: 'play' }) %>
+            <span>Watch Now</span>
+          </a>
+          <a class="wx-btn-glass glass-elevated" id="wx-hero-info" href="<%= primarySpot.infoHref %>">
+            <%- include('partials/icon', { name: 'info' }) %>
+            <span>More Info</span>
+          </a>
+        </div>
+      </div>
+
+      <% if (spotlightCandidates.length > 1) { %>
+      <div class="wx-hero-controls">
+        <div class="wx-dots glass">
+          <% spotlightCandidates.forEach((_, idx) => { %>
+            <button type="button" class="wx-dot <%= idx === 0 ? 'is-active' : '' %>" aria-label="Show spotlight <%= idx + 1 %>"></button>
+          <% }) %>
+        </div>
+        <div class="wx-arrow-pair">
+          <button type="button" id="wx-hero-prev" class="wx-icon-btn glass-elevated" aria-label="Previous featured title">
+            <%- include('partials/icon', { name: 'chevron-left' }) %>
+          </button>
+          <button type="button" id="wx-hero-next" class="wx-icon-btn glass-elevated" aria-label="Next featured title">
+            <%- include('partials/icon', { name: 'chevron-right' }) %>
+          </button>
+        </div>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<script id="wx-spotlight-data" type="application/json"><%- JSON.stringify(spotlightCandidates).replace(/</g, '\\u003C') %></script>
+
+<div class="wx-home-body">
+  <div class="container-xl">
+    <nav class="wx-genre-bar glass" aria-label="Browse by genre">
+      <% for (const g of MOVIE_GENRES) { %>
+        <a class="wx-genre-chip glass-elevated" href="/movies.html?genre=<%= g.id %>">
+          <%- include('partials/icon', { name: g.icon }) %>
+          <span><%= g.name %></span>
+        </a>
+      <% } %>
+    </nav>
+  </div>
+
+  <% if (trendingBento.length > 0) { %>
+  <section class="container-xl" aria-labelledby="wx-bento-heading">
+    <div class="wx-sec-head">
+      <div>
+        <p class="wx-eyebrow">Weekly Charts</p>
+        <h2 class="wx-sec-title" id="wx-bento-heading">Trending This Week</h2>
+      </div>
+      <a class="wx-explore-btn glass" href="/trending-movies.html">
+        <span>Explore All</span>
+        <%- include('partials/icon', { name: 'chevron-right' }) %>
+      </a>
+    </div>
+
+    <div class="wx-bento-grid">
+      <% const lead = trendingBento[0]; %>
+      <div class="wx-bento-lead glass">
+        <img class="wx-bento-bg" src="<%= lead.backdrop %>" alt="<%= lead.title %>" loading="lazy" referrerPolicy="no-referrer">
+        <div class="wx-bento-scrim" aria-hidden="true"></div>
+        <div class="wx-bento-content">
+          <div class="wx-bento-top">
+            <span class="wx-rank-pill">#1 TRENDING</span>
+            <% if (lead.rating !== 'N/A') { %>
+              <span class="wx-rating-chip glass-elevated"><%- include('partials/icon', { name: 'star' }) %> <%= lead.rating %></span>
+            <% } %>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="wx-meta-line">
+              <span><%= lead.label %></span>
+              <% if (lead.year) { %><span>· <%= lead.year %></span><% } %>
+            </div>
+            <h3 style="margin:0;font-size:clamp(1.4rem,2.5vw,1.9rem);font-weight:800;color:var(--fg);"><%= lead.title %></h3>
+            <% if (lead.overview) { %>
+              <p class="wx-hero-overview" style="-webkit-line-clamp:2;font-size:13.5px;"><%= lead.overview %></p>
+            <% } %>
+            <div class="wx-actions">
+              <a class="wx-btn-primary" href="<%= lead.watchHref %>" style="min-height:38px;padding:8px 18px;font-size:13px;">
+                <%- include('partials/icon', { name: 'play' }) %>
+                <span>Watch Now</span>
+              </a>
+              <a class="wx-btn-glass glass-elevated" href="<%= lead.infoHref %>" style="min-height:38px;padding:8px 16px;font-size:13px;">Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% for (const item of trendingBento.slice(1, 7)) { %>
+        <a class="wx-bento-item glass" href="<%= item.infoHref %>">
+          <img class="wx-bento-bg" src="<%= item.backdrop %>" alt="<%= item.title %>" loading="lazy" referrerPolicy="no-referrer">
+          <div class="wx-bento-scrim" aria-hidden="true"></div>
+          <div class="wx-bento-content">
+            <div class="wx-bento-top">
+              <span class="wx-rank-pill wx-rank-num"><%= item.rank %></span>
+              <% if (item.rating !== 'N/A') { %>
+                <span class="wx-rating-chip glass-elevated"><%- include('partials/icon', { name: 'star' }) %> <%= item.rating %></span>
+              <% } %>
+            </div>
+            <div>
+              <h3 class="wx-bento-item-title"><%= item.title %></h3>
+              <p class="wx-bento-item-sub"><%= item.label %><% if (item.year) { %> · <%= item.year %><% } %></p>
+            </div>
+          </div>
+        </a>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <% for (const rail of rails) { if (!rail.items || rail.items.length === 0) continue; %>
+  <section class="wx-rail-sec container-xl">
+    <div class="wx-sec-head">
+      <div>
+        <h2 class="wx-sec-title"><%= rail.title %></h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="wx-arrow-pair">
+          <button type="button" class="wx-icon-btn glass" data-scroll-target="rail-<%= rail.id %>" data-scroll-dir="-1" aria-label="Scroll <%= rail.title %> left">
+            <%- include('partials/icon', { name: 'chevron-left' }) %>
+          </button>
+          <button type="button" class="wx-icon-btn glass" data-scroll-target="rail-<%= rail.id %>" data-scroll-dir="1" aria-label="Scroll <%= rail.title %> right">
+            <%- include('partials/icon', { name: 'chevron-right' }) %>
+          </button>
+        </div>
+        <a class="wx-explore-btn glass" href="<%= rail.viewAll %>">All</a>
+      </div>
+    </div>
+
+    <div class="wx-rail-track" id="rail-<%= rail.id %>">
+      <% for (const item of rail.items) {
+        const itemId = Number(item.id || 0);
+        if (itemId < 1) continue;
+        const itemTitle = rail.type === 'tv' ? String(item.name || 'TV Series') : String(item.title || 'Movie');
+        const dateStr = rail.type === 'tv' ? String(item.first_air_date || '') : String(item.release_date || '');
+        const itemYear = dateStr ? dateStr.slice(0, 4) : '';
+        const itemRating = ratingTwo(item.vote_average || 0);
+        const itemHref = `/${rail.type === 'tv' ? 'tv' : 'movies'}/${itemId}/${slugify(itemTitle)}.html`;
+      %>
+        <a class="wx-poster-card" href="<%= itemHref %>">
+          <div class="wx-poster-frame glass">
+            <img src="<%= tmdbImage(item.poster_path || '', 'w500') %>" alt="<%= itemTitle %>" loading="lazy" referrerPolicy="no-referrer">
+            <% if (itemRating !== 'N/A') { %>
+              <div class="wx-card-rating glass-elevated">
+                <%- include('partials/icon', { name: 'star' }) %>
+                <span class="tabular-nums"><%= itemRating %></span>
+              </div>
+            <% } %>
+          </div>
+          <div class="wx-card-meta">
+            <h3 class="wx-card-title"><%= itemTitle %></h3>
+            <div class="wx-card-sub">
+              <span><%= itemYear || '—' %></span>
+              <span>·</span>
+              <span><%= rail.type === 'tv' ? 'Series' : 'Movie' %></span>
+            </div>
+          </div>
+        </a>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

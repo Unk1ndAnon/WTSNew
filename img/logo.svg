@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" fill="none" role="img" aria-labelledby="ts-logo-title">
+  <title id="ts-logo-title">TStream WATCH</title>
+  <defs>
+    <linearGradient id="tsw-bg" x1="8" y1="8" x2="68" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c1f2b"/>
+      <stop offset="0.55" stop-color="#0e1017"/>
+      <stop offset="1" stop-color="#07080d"/>
+    </linearGradient>
+    <linearGradient id="tsw-rim" x1="8" y1="8" x2="68" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7d378" stop-opacity="0.72"/>
+      <stop offset="0.5" stop-color="#e5a93c" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="tsw-gold" x1="18" y1="20" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe29a"/>
+      <stop offset="0.5" stop-color="#e5a93c"/>
+      <stop offset="1" stop-color="#c47d17"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="8" width="64" height="64" rx="18" fill="url(#tsw-bg)" stroke="url(#tsw-rim)" stroke-width="1.5"/>
+  <path d="M21 25.5C21 24.12 22.12 23 23.5 23H50.5C51.88 23 53 24.12 53 25.5C53 26.88 51.88 28 50.5 28H39.5V29.8L34.5 26.9V28H23.5C22.12 28 21 26.88 21 25.5Z" fill="url(#tsw-gold)"/>
+  <path d="M28 32.5C28 30.78 29.87 29.71 31.36 30.58L51.1 42.18C52.58 43.05 52.58 45.19 51.1 46.06L31.36 57.66C29.87 58.53 28 57.46 28 55.74V32.5Z" fill="url(#tsw-gold)"/>
+  <path d="M33 37.6L44.5 44.1L33 50.6V37.6Z" fill="#0d0f16"/>
+  <circle cx="24" cy="53.5" r="2.5" fill="#f7d378" fill-opacity="0.85"/>
+  <text x="86" y="42" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="30" font-weight="800" letter-spacing="-0.8" fill="#f4f1ea">TStream</text>
+  <text x="88" y="61" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" letter-spacing="4.5" fill="#e5a93c">WATCH</text>
+</svg>

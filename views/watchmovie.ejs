@@ -1,0 +1,83 @@
+<%- include('partials/header') %>
+
+<div class="wx-watch-wrap">
+  <div class="wx-watch-topbar">
+    <a class="wx-back-link" href="<%= detailsPath %>">
+      <%- include('partials/icon', { name: 'arrow-left' }) %>
+      <span>Back to <%= title %></span>
+    </a>
+
+    <div class="wx-watch-controls">
+      <div class="wx-source-group glass" role="group" aria-label="Choose player source">
+        <button type="button" class="player-source is-active" data-src="<%= primaryEmbed %>" aria-pressed="true">MovieTV</button>
+        <button type="button" class="player-source" data-src="<%= alternateEmbed %>" aria-pressed="false">FMOV</button>
+      </div>
+      <span class="wx-ep-badge glass">TMDB #<%= id %></span>
+      <button type="button" class="wx-ep-nav-btn glass-elevated" data-share-btn data-share-title="<%= title %>">
+        <%- include('partials/icon', { name: 'share' }) %>
+        <span>Share</span>
+      </button>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <div class="player-shell glass">
+      <iframe id="player" src="<%= primaryEmbed %>" title="Watch <%= title %>" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="eager"></iframe>
+    </div>
+    <p class="wx-shortcut-hint">Shortcut: <kbd>F</kbd> toggle fullscreen</p>
+  </div>
+
+  <div>
+    <h1 class="wx-watch-title"><%= title %><% if (year) { %> <span style="color:var(--muted);font-weight:500;">(<%= year %>)</span><% } %></h1>
+    <% if (overview) { %><p class="wx-watch-desc"><%= overview %></p><% } %>
+  </div>
+
+  <% if (autoKeywords && autoKeywords.length > 0) { %>
+  <section class="wx-watch-keywords glass" aria-label="Search keywords">
+    <p class="wx-stat-label" style="margin:0;">Keywords</p>
+    <div class="wx-keywords-list">
+      <% for (const kw of autoKeywords) { %>
+        <a class="wx-keyword-item glass-elevated" href="/search.html?keyword=<%= encodeURIComponent(kw) %>"><%= kw %></a>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (recommendations && recommendations.length > 0) { %>
+  <div class="wx-divider">
+    <div class="wx-sec-head">
+      <h2 class="wx-sec-title">More Like This</h2>
+      <div class="wx-arrow-pair">
+        <button type="button" class="wx-icon-btn glass" data-scroll-target="rail-watch-recs" data-scroll-dir="-1" aria-label="Scroll recommendations left">
+          <%- include('partials/icon', { name: 'chevron-left' }) %>
+        </button>
+        <button type="button" class="wx-icon-btn glass" data-scroll-target="rail-watch-recs" data-scroll-dir="1" aria-label="Scroll recommendations right">
+          <%- include('partials/icon', { name: 'chevron-right' }) %>
+        </button>
+      </div>
+    </div>
+
+    <div class="wx-rail-track" id="rail-watch-recs">
+      <% for (const item of recommendations) {
+        const itemId = Number(item.id || 0);
+        if (itemId < 1) continue;
+        const itemTitle = String(item.title || 'Movie');
+        const r = ratingTwo(item.vote_average || 0);
+      %>
+        <a class="wx-poster-card" href="/movies/<%= itemId %>/<%= slugify(itemTitle) %>.html">
+          <div class="wx-poster-frame glass">
+            <img src="<%= tmdbImage(item.poster_path || '', 'w500') %>" alt="<%= itemTitle %>" loading="lazy" referrerPolicy="no-referrer">
+            <% if (r !== 'N/A') { %><div class="wx-card-rating glass-elevated"><%- include('partials/icon', { name: 'star' }) %><span class="tabular-nums"><%= r %></span></div><% } %>
+          </div>
+          <div class="wx-card-meta">
+            <h3 class="wx-card-title"><%= itemTitle %></h3>
+            <div class="wx-card-sub"><span><%= item.release_date ? String(item.release_date).slice(0, 4) : '—' %></span><span>·</span><span>Movie</span></div>
+          </div>
+        </a>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

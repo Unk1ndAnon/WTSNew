@@ -1,0 +1,89 @@
+<%- include('partials/header') %>
+
+<div class="container-xl wx-page-pad">
+  <div class="wx-catalog-head">
+    <div>
+      <p class="wx-eyebrow"><%= eyebrow %></p>
+      <h1 class="wx-page-title"><%= heading %></h1>
+    </div>
+    <div class="wx-filter-tabs" style="margin-bottom:0;">
+      <% if (type === 'movie') { %>
+        <a href="/movies.html" class="wx-filter-tab glass <%= baseRoute === '/movies.html' && !activeGenreId ? 'is-active' : '' %>">Popular</a>
+        <a href="/trending-movies.html" class="wx-filter-tab glass <%= baseRoute === '/trending-movies.html' ? 'is-active' : '' %>">Trending</a>
+        <a href="/top-rated-movies.html" class="wx-filter-tab glass <%= baseRoute === '/top-rated-movies.html' ? 'is-active' : '' %>">Top Rated</a>
+      <% } else { %>
+        <a href="/tv.html" class="wx-filter-tab glass <%= baseRoute === '/tv.html' && !activeGenreId ? 'is-active' : '' %>">Popular</a>
+        <a href="/trending-tv.html" class="wx-filter-tab glass <%= baseRoute === '/trending-tv.html' ? 'is-active' : '' %>">Trending</a>
+        <a href="/top-rated-tv.html" class="wx-filter-tab glass <%= baseRoute === '/top-rated-tv.html' ? 'is-active' : '' %>">Top Rated</a>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (genres && genres.length > 0) { %>
+  <div class="wx-filter-tabs" aria-label="Genre filter">
+    <a href="<%= baseRoute %>" class="wx-filter-tab glass <%= !activeGenreId ? 'is-active' : '' %>">All Genres</a>
+    <% for (const g of genres) { %>
+      <a href="<%= baseRoute %>?genre=<%= g.id %>" class="wx-filter-tab glass <%= activeGenreId === g.id ? 'is-active' : '' %>"><%= g.name %></a>
+    <% } %>
+  </div>
+  <% } %>
+
+  <% if (results.length === 0) { %>
+    <div class="wx-empty-box glass">
+      <h2 style="margin:0;font-size:20px;">No titles available</h2>
+      <p style="margin:0;color:var(--muted);max-width:46ch;">Configure your <code>TMDB_API_KEY</code> environment variable to browse live TMDB catalogues.</p>
+      <a href="/" class="wx-btn-primary">Back to Home</a>
+    </div>
+  <% } else { %>
+    <div class="wx-catalog-grid">
+      <% for (const item of results) {
+        const itemId = Number(item.id || 0);
+        if (itemId < 1) continue;
+        const itemTitle = type === 'movie' ? String(item.title || 'Movie') : String(item.name || 'TV Series');
+        const dateStr = type === 'movie' ? String(item.release_date || '') : String(item.first_air_date || '');
+        const itemYear = dateStr ? dateStr.slice(0, 4) : '';
+        const itemRating = ratingTwo(item.vote_average || 0);
+        const itemHref = `/${type === 'movie' ? 'movies' : 'tv'}/${itemId}/${slugify(itemTitle)}.html`;
+      %>
+        <a class="wx-poster-card" href="<%= itemHref %>">
+          <div class="wx-poster-frame glass">
+            <img src="<%= tmdbImage(item.poster_path || '', 'w500') %>" alt="<%= itemTitle %>" loading="lazy" referrerPolicy="no-referrer">
+            <% if (itemRating !== 'N/A') { %>
+              <div class="wx-card-rating glass-elevated">
+                <%- include('partials/icon', { name: 'star' }) %>
+                <span class="tabular-nums"><%= itemRating %></span>
+              </div>
+            <% } %>
+          </div>
+          <div class="wx-card-meta">
+            <h2 class="wx-card-title"><%= itemTitle %></h2>
+            <div class="wx-card-sub">
+              <span><%= itemYear || '—' %></span>
+              <span>·</span>
+              <span><%= type === 'tv' ? 'Series' : 'Movie' %></span>
+            </div>
+          </div>
+        </a>
+      <% } %>
+    </div>
+
+    <nav class="wx-pagination" aria-label="Pagination">
+      <% const genreSuffix = activeGenreId ? `&genre=${activeGenreId}` : ''; %>
+      <% if (currentPage >= 2) { %>
+        <a class="wx-page-link glass" href="?page=<%= currentPage - 1 %><%= genreSuffix %>" aria-label="Previous page">
+          <%- include('partials/icon', { name: 'chevron-left' }) %>
+        </a>
+      <% } %>
+      <% for (let i = Math.max(1, currentPage - 2); i <= Math.min(500, currentPage + 3); i++) { %>
+        <a class="wx-page-link glass <%= i === currentPage ? 'is-active' : '' %>" href="?page=<%= i %><%= genreSuffix %>"><%= i %></a>
+      <% } %>
+      <% if (currentPage < 500) { %>
+        <a class="wx-page-link glass" href="?page=<%= currentPage + 1 %><%= genreSuffix %>" aria-label="Next page">
+          <%- include('partials/icon', { name: 'chevron-right' }) %>
+        </a>
+      <% } %>
+    </nav>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
