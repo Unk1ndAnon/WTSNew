@@ -94,5 +94,9 @@
 
 <% if (typeof firebaseConfig !== 'undefined' && firebaseConfig) { %><script type="module" src="/JS/firebase-sync.js?v=3.4"></script><% } %>
 <script src="/JS/main.js?v=3.4" defer></script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
